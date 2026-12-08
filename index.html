@@ -34,8 +34,11 @@
   nav a{margin-left:22px;color:var(--muted);text-decoration:none;font-size:.95rem}
   nav a:hover{color:var(--ink)}
   nav a.lang{font-weight:700;font-size:.8rem;letter-spacing:.06em;border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--brand)}
+  nav a.lang.on{background:var(--brand);border-color:var(--brand);color:#fff}
   @media(max-width:760px){nav a:not(.btn):not(.lang){display:none}}
   nav .btn{padding:9px 18px;margin-left:16px;color:#fff}
+  @media(max-width:760px){nav{display:flex;align-items:center;white-space:nowrap}nav a.lang{margin-left:6px}nav .btn{margin-left:10px;padding:7px 12px;font-size:.85rem}}
+  @media(max-width:360px){nav .btn{display:none}}
 
   /* hero */
   .hero{padding:90px 0 70px}
@@ -143,7 +146,9 @@
       <a href="#pacotes">Pacotes</a>
       <a href="#hospedagem">Hospedagem</a>
       <a href="#faq">Dúvidas</a>
+      <a class="lang on" href="./" title="Português" aria-current="page">PT</a>
       <a class="lang" href="it/" title="Italiano">IT</a>
+      <a class="lang" href="en/" title="English">EN</a>
       <a class="btn" href="#contato">Fale comigo</a>
     </nav>
   </div>
