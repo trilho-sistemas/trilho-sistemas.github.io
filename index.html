@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trilho · Do requisito ao sistema no ar, tudo testado</title>
+<meta name="description" content="PRD, desenvolvimento e testes de ponta a ponta: seu MVP do papel ao ar, com cada funcionalidade testada. Depois, melhorias quando você quiser.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+  :root{
+    --ink:#14211c; --muted:#55645d; --bg:#f7f6f2; --card:#ffffff; --line:#e3e1d9;
+    --brand:#1f5c45; --brand-2:#2f7d5f; --accent:#e0a83a; --soft:#e8f0ec;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:17px}
+  a{color:var(--brand)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  section{padding:80px 0}
+  h1,h2,h3{line-height:1.2;letter-spacing:-.01em}
+  h2{font-size:clamp(1.7rem,3vw,2.3rem);margin-bottom:14px}
+  .kicker{display:inline-block;font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-2);margin-bottom:12px}
+  .lead{color:var(--muted);font-size:1.1rem;max-width:680px}
+  .btn{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:600;padding:14px 26px;border-radius:10px;transition:background .2s}
+  .btn:hover{background:var(--brand-2)}
+  .btn.ghost{background:transparent;color:var(--brand);border:2px solid var(--brand)}
+  .btn.ghost:hover{background:var(--soft)}
+
+  /* topo */
+  header{position:sticky;top:0;z-index:10;background:rgba(247,246,242,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;color:var(--ink);text-decoration:none}
+  .logo svg{width:30px;height:30px}
+  nav a{margin-left:22px;color:var(--muted);text-decoration:none;font-size:.95rem}
+  nav a:hover{color:var(--ink)}
+  nav a.lang{font-weight:700;font-size:.8rem;letter-spacing:.06em;border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--brand)}
+  @media(max-width:760px){nav a:not(.btn):not(.lang){display:none}}
+  nav .btn{padding:9px 18px;margin-left:16px;color:#fff}
+
+  /* hero */
+  .hero{padding:90px 0 70px}
+  .hero h1{font-size:clamp(2.2rem,5vw,3.5rem);max-width:820px;margin-bottom:20px}
+  .hero h1 em{font-style:normal;color:var(--brand)}
+  .hero .cta{margin-top:32px;display:flex;gap:14px;flex-wrap:wrap}
+  .rail{margin-top:60px;display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative}
+  .rail::before{content:"";position:absolute;left:10%;right:10%;top:17px;height:4px;background:repeating-linear-gradient(90deg,var(--brand) 0 18px,transparent 18px 26px);opacity:.35}
+  .stop{text-align:center;position:relative;padding:0 6px}
+  .stop .dot{width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;margin:0 auto 10px;border:4px solid var(--bg)}
+  .stop b{display:block;font-size:.95rem}
+  .stop span{font-size:.82rem;color:var(--muted)}
+  @media(max-width:760px){.rail{grid-template-columns:1fr;gap:18px;text-align:left}.rail::before{display:none}.stop{display:grid;grid-template-columns:44px 1fr;text-align:left;align-items:center}.stop .dot{margin:0}}
+
+  /* dor */
+  .pains{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px}
+  .pain{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .pain h3{font-size:1.05rem;margin-bottom:8px}
+  .pain p{color:var(--muted);font-size:.95rem}
+  @media(max-width:860px){.pains{grid-template-columns:1fr}}
+
+  /* etapas */
+  .alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .steps{margin-top:40px;display:grid;gap:18px}
+  .step{display:grid;grid-template-columns:64px 1fr;gap:20px;padding:22px 0;border-bottom:1px dashed var(--line)}
+  .step:last-child{border-bottom:none}
+  .step .n{width:52px;height:52px;border-radius:14px;background:var(--soft);color:var(--brand);font-weight:800;font-size:1.3rem;display:grid;place-items:center}
+  .step h3{font-size:1.15rem;margin-bottom:6px}
+  .step p{color:var(--muted)}
+  .step .out{margin-top:8px;font-size:.9rem;color:var(--ink)}
+  .step .out b{color:var(--brand)}
+
+  /* pacotes */
+  .promo{display:inline-block;margin-top:18px;background:#fbefd5;color:#5a3d06;border:1px solid #f0d699;border-radius:10px;padding:10px 16px;font-size:.98rem}
+  .promo b{color:#3a2a05}
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px;align-items:stretch}
+  .plan{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:30px;display:flex;flex-direction:column}
+  .plan.main{border:2px solid var(--brand);box-shadow:0 12px 30px rgba(31,92,69,.12);position:relative}
+  .plan.main .tag{position:absolute;top:-13px;left:30px;background:var(--accent);color:#3a2a05;font-size:.75rem;font-weight:700;padding:4px 12px;border-radius:20px;text-transform:uppercase;letter-spacing:.06em}
+  .plan h3{font-size:1.25rem;margin-bottom:6px}
+  .plan .for{color:var(--muted);font-size:.93rem;min-height:48px}
+  .plan .price{margin:18px 0;font-size:.9rem;color:var(--muted)}
+  .plan .price b{display:block;font-size:1.7rem;color:var(--ink)}
+  .plan ul{list-style:none;flex:1;margin-bottom:24px}
+  .plan li{padding:7px 0 7px 26px;position:relative;font-size:.95rem;border-top:1px solid #f0efe9}
+  .plan li::before{content:"✓";position:absolute;left:0;color:var(--brand-2);font-weight:700}
+  .plan .btn{text-align:center}
+  @media(max-width:900px){.plans{grid-template-columns:1fr}}
+
+  .evol{margin-top:26px;background:var(--soft);border-radius:16px;padding:28px 30px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+  .evol h3{margin-bottom:6px}
+  .evol p{color:var(--muted)}
+  @media(max-width:760px){.evol{grid-template-columns:1fr}}
+
+  /* hospedagem */
+  .host{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:36px}
+  .host .opt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+  .host .opt h3{margin-bottom:10px}
+  .host .opt p,.host .opt li{color:var(--muted);font-size:.95rem}
+  .host .opt ul{margin:12px 0 0 18px}
+  .badge{display:inline-block;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:20px;background:var(--soft);color:var(--brand);margin-bottom:12px}
+  @media(max-width:760px){.host{grid-template-columns:1fr}}
+
+  /* cases */
+  .cases{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:36px}
+  .case{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+  .case .num{font-size:2.4rem;font-weight:800;color:var(--brand);line-height:1}
+  .case h3{margin:10px 0 8px}
+  .case p{color:var(--muted);font-size:.95rem}
+  @media(max-width:760px){.cases{grid-template-columns:1fr}}
+
+  /* sobre */
+  .about{display:grid;grid-template-columns:220px 1fr;gap:40px;align-items:center}
+  .avatar{width:200px;height:200px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--brand);font-size:4rem;font-weight:800}
+  .about p{color:var(--muted);margin-top:10px}
+  @media(max-width:760px){.about{grid-template-columns:1fr;text-align:center}.avatar{margin:0 auto}}
+
+  /* faq */
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-top:12px}
+  summary{font-weight:600;cursor:pointer;list-style:none;position:relative;padding-right:26px}
+  summary::after{content:"+";position:absolute;right:0;top:-2px;font-size:1.3rem;color:var(--brand)}
+  details[open] summary::after{content:"–"}
+  details p{color:var(--muted);margin-top:10px}
+
+  /* contato */
+  .contact{background:var(--brand);color:#fff;text-align:center;border-radius:24px;padding:60px 30px;margin:0 24px}
+  .contact h2{color:#fff}
+  .contact p{color:#d6e6de;max-width:620px;margin:0 auto}
+  .contact .btn{background:#fff;color:var(--brand);margin-top:28px}
+  .contact .btn:hover{background:var(--soft)}
+  .contact .mail{display:block;margin-top:14px;color:#fff;opacity:.85}
+  footer{padding:36px 0;text-align:center;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#topo" aria-label="Trilho">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f5c45"/><path d="M10 6v20M22 6v20" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M8 11h16M8 16h16M8 21h16" stroke="#e0a83a" stroke-width="2.5" stroke-linecap="round"/></svg>
+      Trilho
+    </a>
+    <nav>
+      <a href="#como">Como funciona</a>
+      <a href="#pacotes">Pacotes</a>
+      <a href="#hospedagem">Hospedagem</a>
+      <a href="#faq">Dúvidas</a>
+      <a class="lang" href="it/" title="Italiano">IT</a>
+      <a class="btn" href="#contato">Fale comigo</a>
+    </nav>
+  </div>
+</header>
+
+<main id="topo">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <span class="kicker">PRD · Desenvolvimento · Testes · Evolução</span>
+    <h1>Do requisito ao sistema no ar, <em>com cada funcionalidade testada.</em></h1>
+    <p class="lead">Eu cuido do seu MVP de ponta a ponta: entendo o negócio, escrevo os requisitos, desenvolvo, testo tudo antes de você usar e coloco no ar. Depois da primeira entrega, seguimos com melhorias quando você quiser.</p>
+    <div class="cta">
+      <a class="btn" href="#contato">Quero tirar meu sistema do papel</a>
+      <a class="btn ghost" href="#como">Ver como funciona</a>
+    </div>
+
+    <div class="rail" aria-label="Etapas do trabalho">
+      <div class="stop"><div class="dot">1</div><div><b>Entender</b><span>conversa e diagnóstico</span></div></div>
+      <div class="stop"><div class="dot">2</div><div><b>PRD</b><span>o que o sistema faz</span></div></div>
+      <div class="stop"><div class="dot">3</div><div><b>Construir</b><span>entregas por etapas</span></div></div>
+      <div class="stop"><div class="dot">4</div><div><b>Testar</b><span>QA de cada função</span></div></div>
+      <div class="stop"><div class="dot">5</div><div><b>Publicar</b><span>no ar, equipe treinada</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DOR -->
+<section style="padding-top:20px">
+  <div class="wrap">
+    <span class="kicker">Para quem é</span>
+    <h2>Você tem a ideia ou o processo. Falta o sistema.</h2>
+    <p class="lead">Atendo empresas e empreendedores que precisam de um sistema próprio e não querem montar um time de tecnologia para isso.</p>
+    <div class="pains">
+      <div class="pain"><h3>A operação vive em planilhas</h3><p>Dados copiados entre ferramentas, conferência à mão e informação cobrada por mensagem. Funciona, até não funcionar mais.</p></div>
+      <div class="pain"><h3>Já tentou e não deu certo</h3><p>O sistema ficou pela metade, não fazia o que foi pedido ou chegou cheio de erros que só apareceram com o cliente usando.</p></div>
+      <div class="pain"><h3>Quer validar antes de investir alto</h3><p>Um MVP enxuto, com o essencial bem feito e testado, para colocar na mão de usuários reais e decidir os próximos passos.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section class="alt" id="como">
+  <div class="wrap">
+    <span class="kicker">Como funciona</span>
+    <h2>Um caminho claro, do primeiro papo à entrega</h2>
+    <p class="lead">Você acompanha cada etapa e aprova antes de seguir. Nada de surpresa no final.</p>
+
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div>
+        <h3>Diagnóstico</h3>
+        <p>Converso com quem vive o problema, entendo o processo como ele é hoje e o que o sistema precisa resolver primeiro.</p>
+        <p class="out"><b>Você recebe:</b> o escopo do MVP, com prioridades, prazo e valor fechados.</p>
+      </div></div>
+      <div class="step"><div class="n">2</div><div>
+        <h3>PRD: o documento do que o sistema faz</h3>
+        <p>Cada funcionalidade descrita com as regras de negócio, quem usa, o que acontece em cada caso e como saber que está pronta.</p>
+        <p class="out"><b>Você recebe:</b> o PRD aprovado, que vira a referência de todo o projeto.</p>
+      </div></div>
+      <div class="step"><div class="n">3</div><div>
+        <h3>Desenvolvimento em entregas</h3>
+        <p>O sistema é construído em partes. Cada parte chega até você já testada por mim: você confere se ficou como combinado e aprova ou pede ajustes antes da próxima.</p>
+        <p class="out"><b>Você recebe:</b> telas funcionando e testadas desde as primeiras semanas.</p>
+      </div></div>
+      <div class="step"><div class="n">4</div><div>
+        <h3>Testes de qualidade (QA)</h3>
+        <p>Cada funcionalidade é testada contra o PRD: o caminho certo, os erros comuns, computador e celular. Os bugs são corrigidos e retestados antes de liberar.</p>
+        <p class="out"><b>Você recebe:</b> o relatório de testes, com o que foi testado e o resultado.</p>
+      </div></div>
+      <div class="step"><div class="n">5</div><div>
+        <h3>Publicação e treinamento</h3>
+        <p>Publico o sistema no servidor que você contratou, acessível para quem você quiser, e mostro para a sua equipe como usar.</p>
+        <p class="out"><b>Você recebe:</b> o sistema em uso, o código-fonte e a documentação.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PACOTES -->
+<section id="pacotes">
+  <div class="wrap">
+    <span class="kicker">Pacotes</span>
+    <h2>Escolha por onde começar</h2>
+    <p class="lead">Pode contratar só uma parte ou o caminho completo. O valor final é fechado depois do diagnóstico, de acordo com o tamanho do sistema.</p>
+    <p class="promo"><b>Cliente novo:</b> 10% de desconto no primeiro projeto.</p>
+
+    <div class="plans">
+      <div class="plan">
+        <h3>PRD</h3>
+        <p class="for">Para quem vai desenvolver com outro time e quer começar com os requisitos claros.</p>
+        <p class="price">a partir de<b>R$ 1.200</b></p>
+        <ul>
+          <li>Conversas de levantamento</li>
+          <li>Funcionalidades e regras de negócio</li>
+          <li>Perfis de usuário e permissões</li>
+          <li>Critérios de aceite de cada função</li>
+          <li>Prioridade do que entra no MVP</li>
+        </ul>
+        <a class="btn ghost" href="#contato">Pedir orçamento</a>
+      </div>
+
+      <div class="plan main">
+        <span class="tag">Mais completo</span>
+        <h3>MVP de ponta a ponta</h3>
+        <p class="for">Do diagnóstico ao sistema no ar, com tudo testado. Você só acompanha e aprova.</p>
+        <p class="price">a partir de<b>R$ 6.000</b></p>
+        <ul>
+          <li>Diagnóstico e PRD incluídos</li>
+          <li>Desenvolvimento em entregas</li>
+          <li>Login, perfis e painel</li>
+          <li>Testes de todas as funcionalidades</li>
+          <li>Publicação e treinamento</li>
+          <li>Código-fonte e documentação</li>
+          <li>30 dias de suporte após a entrega</li>
+        </ul>
+        <a class="btn" href="#contato">Quero o meu MVP</a>
+      </div>
+
+      <div class="plan">
+        <h3>Testes (QA)</h3>
+        <p class="for">Para quem já tem um sistema ou aplicativo e quer saber se está pronto antes de lançar.</p>
+        <p class="price">a partir de<b>R$ 600</b></p>
+        <ul>
+          <li>Uso como cliente real, do zero</li>
+          <li>Computador, celular e navegadores</li>
+          <li>Bugs com passo a passo e prints</li>
+          <li>Sugestões de experiência do usuário</li>
+          <li>Reteste depois das correções</li>
+        </ul>
+        <a class="btn ghost" href="#contato">Pedir orçamento</a>
+      </div>
+    </div>
+
+    <div class="evol">
+      <div>
+        <h3>Depois da primeira entrega: evolução</h3>
+        <p>Com o sistema em uso, novas ideias aparecem. Cada nova funcionalidade segue o mesmo caminho (requisito, desenvolvimento e teste) e é orçada à parte, só quando você quiser.</p>
+      </div>
+      <a class="btn ghost" href="#contato">Conversar sobre melhorias</a>
+    </div>
+  </div>
+</section>
+
+<!-- HOSPEDAGEM -->
+<section class="alt" id="hospedagem">
+  <div class="wrap">
+    <span class="kicker">Onde o sistema fica</span>
+    <h2>O sistema é seu, e fica na sua conta.</h2>
+    <p class="lead">Para ficar acessível a todos que você quiser, o sistema precisa de um servidor e, se desejar, de um endereço próprio (domínio). Eles ficam no seu nome, e eu cuido da publicação.</p>
+    <div class="host">
+      <div class="opt">
+        <span class="badge">Como funciona</span>
+        <h3>Você contrata, eu publico</h3>
+        <ul>
+          <li>Indico o tipo de servidor que o seu sistema precisa e explico o passo a passo da contratação</li>
+          <li>Você contrata o servidor e o domínio no seu nome e me envia o acesso</li>
+          <li>Eu subo o sistema e deixo tudo funcionando (publicação inclusa no projeto)</li>
+        </ul>
+      </div>
+      <div class="opt">
+        <span class="badge">Fica com você</span>
+        <h3>Você é dono de tudo</h3>
+        <ul>
+          <li>O custo do servidor é pago direto por você ao provedor</li>
+          <li>Manter o servidor ativo e em dia é responsabilidade sua</li>
+          <li>O código, os dados e o endereço são seus desde o primeiro dia</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CASES -->
+<section>
+  <div class="wrap">
+    <span class="kicker">O que já entreguei</span>
+    <h2>Sistemas em uso de verdade</h2>
+    <div class="cases">
+      <div class="case">
+        <div class="num">19 telas</div>
+        <h3>Sistema de gestão operativa</h3>
+        <p>Sistema web em produção, usado pela empresa inteira: controle de horas, contratos, alocação da equipe e planejamento de projetos, com login por perfil, alertas, relatórios automáticos e integração com ClickUp, Slack, Gmail e Google Drive. Mais de 100 entregas, cada uma testada antes de ir para o ar.</p>
+      </div>
+      <div class="case">
+        <div class="num">−70%</div>
+        <h3>Validação automática de dados</h3>
+        <p>Automação que cruza as horas registradas em dois sistemas, aponta as divergências e avisa cada pessoa com pendência. O tempo de conferência manual caiu 70%.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section class="alt">
+  <div class="wrap about">
+    <div class="avatar" aria-hidden="true">C</div>
+    <div>
+      <span class="kicker">Quem faz</span>
+      <h2>Oi, eu sou a Cristiane.</h2>
+      <p>Trabalho com projetos e operações e comecei a carreira como QA e analista de requisitos. Por isso, junto as três pontas que costumam ficar soltas: entender o que o negócio precisa, construir e testar antes de entregar.</p>
+      <p>Sou formada em Engenharia de Software e em Psicologia, o que me ajuda a entender tanto o sistema quanto as pessoas que vão usá-lo. Desenvolvo com apoio de inteligência artificial, o que deixa o projeto mais rápido e com custo menor do que um desenvolvimento tradicional.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <span class="kicker">Dúvidas</span>
+    <h2>Perguntas frequentes</h2>
+    <details><summary>Quanto tempo leva um MVP?</summary><p>Normalmente de 4 a 8 semanas, conforme o número de funcionalidades. O prazo exato sai no diagnóstico, junto com o valor fechado.</p></details>
+    <details><summary>O código é meu?</summary><p>Sim. Na entrega você recebe o código-fonte e a documentação. O sistema é seu, e outro profissional consegue continuar o trabalho se você quiser.</p></details>
+    <details><summary>E se eu quiser mudar algo no meio do caminho?</summary><p>Ajustes dentro do que foi combinado no PRD fazem parte do projeto. Funcionalidades novas entram como melhoria, com orçamento à parte, para não atrasar a primeira entrega.</p></details>
+    <details><summary>Preciso entender de tecnologia?</summary><p>Não. Você explica como o seu negócio funciona e aprova cada etapa. A parte técnica fica comigo.</p></details>
+    <details><summary>Onde o sistema fica hospedado?</summary><p>Na sua conta. Você contrata o servidor no seu nome e me envia o acesso, e eu publico o sistema (a publicação está inclusa no projeto). Depois disso, manter o servidor ativo fica com você. Veja a seção <a href="#hospedagem">Onde o sistema fica</a>.</p></details>
+    <details><summary>Vocês usam inteligência artificial?</summary><p>Sim, como ferramenta de desenvolvimento. Os requisitos, as decisões e os testes são feitos por mim, e cada funcionalidade só é liberada depois de testada.</p></details>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section id="contato" style="padding-top:20px">
+  <div class="contact">
+    <h2>Vamos tirar o seu sistema do papel?</h2>
+    <p>Me conte em poucas linhas o que você precisa. Eu respondo com as próximas etapas e marcamos uma conversa curta, sem compromisso.</p>
+    <a class="btn" href="mailto:trilho.ops@gmail.com?subject=Quero%20conversar%20sobre%20um%20sistema">Enviar e-mail</a>
+    <span class="mail">trilho.ops@gmail.com</span>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">© 2026 Trilho · Requisitos, desenvolvimento e testes de sistemas</div>
+</footer>
+
+</body>
+</html>
